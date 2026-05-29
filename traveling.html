@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 旅遊行程規劃 App</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; }
+        .page { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        .input-group { margin-bottom: 15px; }
+        input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
+        button:hover { background-color: #45a049; }
+        .btn-blue { background-color: #2196F3; }
+        .btn-blue:hover { background-color: #0b7dda; }
+        .list-box { border: 1px solid #eee; padding: 10px; border-radius: 5px; background: #fafafa; max-height: 150px; overflow-y: auto; }
+        .spot-item { padding: 5px; border-bottom: 1px solid #eee; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="page" id="page1">
+        <h2>旅遊行程規劃 App</h2>
+        
+        <div class="input-group">
+            <label for="reelsLink"><b>複製 Reels 連結並貼上：</b></label>
+            <input type="text" id="reelsLink" placeholder="https://www.instagram.com/reels/...">
+        </div>
+        <button onclick="parseReels()">送出連結</button>
+
+        <div class="input-group">
+            <label><b>📌 想去的地點清單：</b></label>
+            <div class="list-box" id="wishlist">
+                <div class="spot-item">📍 台北 101 (預設景點)</div>
+            </div>
+        </div>
+
+        <button class="btn-blue" onclick="alert('跳轉到第二頁面（輸入旅遊資訊）')">規劃行程</button>
+        <button class="btn-blue" onclick="alert('顯示地圖與特殊地標')">想去的地點清單 (看地圖)</button>
+    </div>
+
+    <script>
+        // 模擬的景點資料庫（當使用者貼上不同連結時，隨機抓取一個景點做模擬）
+        const mockSpots = ["駁二藝術特區", "西門町", "日月潭", "墾丁大街", "台南美術館", "阿里山"];
+
+        function parseReels() {
+            const link = document.getElementById('reelsLink').value;
+            if (!link) {
+                alert("請先貼上 Reels 連結！");
+                return;
+            }
+
+            // 模擬 AI 解析 Reels 影片地點
+            const randomSpot = mockSpots[Math.floor(Math.random() * mockSpots.length)];
+            
+            // 將新景點加到畫面的清單中
+            const wishlistDiv = document.getElementById('wishlist');
+            const newItem = document.createElement('div');
+            newItem.className = 'spot-item';
+            newItem.innerHTML = `📍 ${randomSpot} (從 Reels 偵測)`;
+            wishlistDiv.appendChild(newItem);
+
+            // 清空輸入欄位
+            document.getElementById('reelsLink').value = "";
+            alert(`成功解析連結！已將「${randomSpot}」加入想去的地點清單。`);
+        }
+    </script>
+</body>
+</html>
