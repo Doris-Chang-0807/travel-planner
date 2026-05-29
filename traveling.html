@@ -3,68 +3,292 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 旅遊行程規劃 App</title>
+    <title>AI 旅遊行程規劃系統</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; background-color: #f5f5f5; }
-        .page { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: #333; }
+        /* 基礎樣式與版面配置 */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 500px; background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px; box-sizing: border-box; }
+        h2 { text-align: center; color: #1a73e8; margin-top: 0; }
+        h3 { color: #333; border-bottom: 2px solid #1a73e8; padding-bottom: 5px; }
+        
+        /* 頁面切換控制 */
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* 表單與輸入元件樣式 */
         .input-group { margin-bottom: 15px; }
-        input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-bottom: 10px; }
-        button:hover { background-color: #45a049; }
-        .btn-blue { background-color: #2196F3; }
-        .btn-blue:hover { background-color: #0b7dda; }
-        .list-box { border: 1px solid #eee; padding: 10px; border-radius: 5px; background: #fafafa; max-height: 150px; overflow-y: auto; }
-        .spot-item { padding: 5px; border-bottom: 1px solid #eee; font-size: 14px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input[type="text"], input[type="date"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        
+        /* 按鈕樣式 */
+        button { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: background 0.2s; }
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-primary:hover { background-color: #1557b0; }
+        .btn-secondary { background-color: #34a853; color: white; }
+        .btn-secondary:hover { background-color: #2b8a43; }
+        .btn-outline { background-color: transparent; border: 2px solid #1a73e8; color: #1a73e8; }
+        .btn-outline:hover { background-color: #e8f0fe; }
+        
+        /* 清單與模擬地圖樣式 */
+        .list-box { border: 1px solid #ddd; padding: 10px; border-radius: 6px; background: #fbfbfb; max-height: 180px; overflow-y: auto; margin-bottom: 10px; }
+        .spot-item { padding: 8px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .spot-item:last-child { border-bottom: none; }
+        .map-mock { height: 150px; background: #e3f2fd; border: 2px dashed #1a73e8; border-radius: 6px; display: flex; justify-content: center; align-items: center; color: #1a73e8; font-weight: bold; margin-bottom: 15px; }
+        
+        /* 版本選擇與行程方案樣式 */
+        .version-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 10px; background: #eee; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: #1a73e8; color: white; }
+        .route-card { border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fafafa; }
+        .route-version { display: none; }
+        .route-version.active { display: block; }
+        
+        /* 預算顏色標籤 */
+        .budget-badge { display: inline-block; padding: 5px 10px; border-radius: 20px; color: white; font-weight: bold; font-size: 14px; margin-top: 10px; }
+        .budget-green { background-color: #2b8a43; }
+        .budget-red { background-color: #d93025; }
     </style>
 </head>
 <body>
 
-    <div class="page" id="page1">
-        <h2>旅遊行程規劃 App</h2>
+<div class="app-container">
+
+    <div class="page active" id="page1">
+        <h2>AI 旅遊助手 📌</h2>
+        <div class="input-group">
+            <label>新增想去的地點（文字）：</label>
+            <input type="text" id="reelsLink" placeholder="請複製 Reels 連結並貼上至此欄位..."> 
+        </div>
+        <button class="btn-primary" onclick="addFromReels()">送出連結</button> 
+        
+        <div class="map-mock" id="mapView">🗺️ 地圖模式：請貼上連結建立清單</div> [cite: 17, 19]
         
         <div class="input-group">
-            <label for="reelsLink"><b>複製 Reels 連結並貼上：</b></label>
-            <input type="text" id="reelsLink" placeholder="https://www.instagram.com/reels/...">
+            <label>📌 想去的地點清單：</label>
+            <div class="list-box" id="wishlistContainer">
+                </div>
         </div>
-        <button onclick="parseReels()">送出連結</button>
-
-        <div class="input-group">
-            <label><b>📌 想去的地點清單：</b></label>
-            <div class="list-box" id="wishlist">
-                <div class="spot-item">📍 台北 101 (預設景點)</div>
-            </div>
-        </div>
-
-        <button class="btn-blue" onclick="alert('跳轉到第二頁面（輸入旅遊資訊）')">規劃行程</button>
-        <button class="btn-blue" onclick="alert('顯示地圖與特殊地標')">想去的地點清單 (看地圖)</button>
+        
+        <button class="btn-secondary" onclick="switchPage('page2')">規劃行程 ➔</button> [cite: 18]
+        <button class="btn-outline" onclick="toggleMapMode()">想去的地點清單 (看地圖)</button> [cite: 19]
     </div>
 
-    <script>
-        // 模擬的景點資料庫（當使用者貼上不同連結時，隨機抓取一個景點做模擬）
-        const mockSpots = ["駁二藝術特區", "西門町", "日月潭", "墾丁大街", "台南美術館", "阿里山"];
+    <div class="page" id="page2">
+        <h2>設定旅遊資訊 📋</h2>
+        
+        <div class="input-group">
+            <label>旅遊區域 (台灣各縣市)：</label>
+            <select id="travelRegion"> [cite: 22]
+                <option value="高雄市">高雄市</option>
+                <option value="台北市">台北市</option>
+                <option value="台中市">台中市</option>
+                <option value="台南市">台南市</option>
+                <option value="花蓮縣">花蓮縣</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>旅遊時間 (開始日期)：</label>
+            <input type="date" id="travelDate"> [cite: 23]
+        </div>
+        
+        <div class="input-group">
+            <label>行程預算 (元)：</label>
+            <select id="travelBudget"> [cite: 24]
+                <option value="3000">3,000 元 (小資族)</option>
+                <option value="8000">8,000 元 (輕奢華)</option>
+                <option value="15000">15,000 元 (豪華團)</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>每日出發地點：</label>
+            <input type="text" id="startLocation" placeholder="例如：高雄火車站或民宿名稱..."> [cite: 25, 26]
+        </div>
+        
+        <button class="btn-primary" onclick="generatePage3()">送出設定 ➔</button> [cite: 27]
+    </div>
 
-        function parseReels() {
-            const link = document.getElementById('reelsLink').value;
-            if (!link) {
-                alert("請先貼上 Reels 連結！");
-                return;
+    <div class="page" id="page3">
+        <h2>排定景點優先度 🔄</h2>
+        <p style="font-size: 14px; color: #666;">系統已依據與出發點之<b>遠近距離（由近到遠）</b>為您排序：</p> 
+        
+        <div class="input-group">
+            <label>勾選想去的地點：</label>
+            <div class="list-box" id="sortableWishlist">
+                </div>
+        </div>
+        
+        <button class="btn-primary" onclick="generatePage4()">生成 AI 行程 ➔</button> [cite: 30]
+    </div>
+
+    <div class="page" id="page4">
+        <h2>✨ AI 為您規劃的行程</h2> [cite: 32]
+        
+        <div class="version-tabs">
+            <button class="tab-btn active" onclick="switchVersion(1)">版本 1</button> [cite: 9, 34]
+            <button class="tab-btn" onclick="switchVersion(2)">版本 2</button> [cite: 9, 34]
+            <button class="tab-btn" onclick="switchVersion(3)">版本 3</button> [cite: 9, 34]
+        </div>
+        
+        <div id="routeResults">
+            </div>
+        
+        <button class="btn-outline" onclick="switchPage('page1')">重新規劃</button> [cite: 35]
+        <button class="btn-primary" onclick="switchPage('page1')">回主頁</button> [cite: 36]
+    </div>
+
+</div>
+
+<script>
+    // 預設的資料庫（用來模擬 Reels 抓到的景點與座標差距）
+    const mockDb = [
+        { name: "駁二藝術特區", distance: 1.5, cost: 200, transport: "捷運 + 步行", wear: "舒適布鞋、文青穿搭" }, [cite: 12, 13, 29]
+        { name: "旗津老街", distance: 3.2, cost: 400, transport: "渡輪 + 租單車", wear: "防曬帽子、海灘風短袖" }, [cite: 12, 13, 29]
+        { name: "西子灣夕陽", distance: 2.8, cost: 100, transport: "橘線捷運", wear: "墨鏡、適合拍照的亮色衣服" }, [cite: 12, 13, 29]
+        { name: "瑞豐夜市", distance: 6.5, cost: 500, transport: "捷運紅線", wear: "輕便短褲、方便逛街的休閒鞋" }, [cite: 12, 13, 29]
+        { name: "義大世界", distance: 22.0, cost: 1200, transport: "接駁專車", wear: "好走透氣的運動鞋、遮陽傘" } [cite: 12, 13, 29]
+    ];
+
+    let currentWishlist = [...mockDb]; // 當前想去的地點清單 
+
+    // 頁面切換函式
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+    }
+
+    // 主頁面：初始化想去地點清單
+    function renderMainWishlist() {
+        const container = document.getElementById('wishlistContainer');
+        container.innerHTML = '';
+        currentWishlist.forEach(spot => {
+            container.innerHTML += `<div class="spot-item">📍 ${spot.name}</div>`; [cite: 17]
+        });
+    }
+    renderMainWishlist();
+
+    // 主頁面：模擬 Reels 貼上並加入清單 
+    function addFromReels() {
+        const input = document.getElementById('reelsLink');
+        if(!input.value.trim()) { alert('請貼上 Reels 連結！'); return; } [cite: 17]
+        
+        // 模擬隨機抓取一個新景點
+        const newSpots = ["高雄流行音樂中心", "蓮池潭龍虎塔", "壽山動物園"];
+        const randomName = newSpots[Math.floor(Math.random() * newSpots.length)];
+        
+        currentWishlist.push({
+            name: randomName,
+            distance: Math.floor(Math.random() * 15) + 1,
+            cost: Math.floor(Math.random() * 500) + 100,
+            transport: "公共汽車", [cite: 12]
+            wear: "防曬薄外套、遮陽帽" [cite: 13]
+        });
+        
+        renderMainWishlist();
+        document.getElementById('mapView').innerHTML = `📍 已在模擬地圖上建立：${randomName} 等 ${currentWishlist.length} 個點！`; [cite: 17]
+        input.value = ''; // 清空輸入框
+    }
+
+    // 主頁面：切換地圖檢視模式 [cite: 19]
+    function toggleMapMode() {
+        const mapView = document.getElementById('mapView');
+        mapView.innerHTML = "🗺️ 地圖已展開！" + currentWishlist.map(s => `[📌${s.name}]`).join(' '); [cite: 19]
+    }
+
+    // 第二頁跳第三頁：依據遠近距離排序景點 [cite: 27, 29]
+    function generatePage3() {
+        const start = document.getElementById('startLocation').value;
+        if(!start) { alert('請填寫每日出發地點！'); return; } [cite: 25, 26]
+        
+        // 依據距離(由近到遠)排序陣列 
+        currentWishlist.sort((a, b) => a.distance - b.distance); [cite: 29]
+        
+        const container = document.getElementById('sortableWishlist');
+        container.innerHTML = '';
+        currentWishlist.forEach((spot, index) => {
+            container.innerHTML += `
+                <div class="spot-item">
+                    <label style="display:inline; font-weight:normal;">
+                        <input type="checkbox" id="spot_${index}" checked> 
+                        ${spot.name} (${spot.distance} km) - 預估: ${spot.cost}元
+                    </label>
+                </div>
+            `; [cite: 29]
+        });
+        
+        switchPage('page3'); [cite: 27]
+    }
+
+    // 第三頁跳第四頁：根據預算與勾選狀況生成 3 個版本的行程規劃 [cite: 7, 8, 9, 30, 33, 34]
+    function generatePage4() {
+        const budget = parseInt(document.getElementById('travelBudget').value); [cite: 24]
+        const region = document.getElementById('travelRegion').value; [cite: 22]
+        const resultsContainer = document.getElementById('routeResults');
+        resultsContainer.innerHTML = '';
+        
+        // 取得使用者勾選哪些景點
+        let selectedSpots = [];
+        currentWishlist.forEach((spot, index) => {
+            if(document.getElementById(`spot_${index}`).checked) {
+                selectedSpots.push(spot);
+            }
+        });
+
+        // 模擬生成 3 個不同版本的行程圖方案 [cite: 9, 34]
+        for(let v = 1; v <= 3; v++) {
+            let activeClass = (v === 1) ? 'active' : '';
+            let currentCost = 0;
+            let spotsHtml = '';
+            
+            // 模擬 AI 生成：版本 1 包含全部勾選；版本 2、3 隨機刪減或微調以控制預算 [cite: 7, 8, 9]
+            let displayList = (v === 1) ? selectedSpots : selectedSpots.filter((_, i) => (i + v) % 2 === 0);
+            
+            // 如果沒勾選，由 AI 根據預算隨機抓 [cite: 7, 8]
+            if(selectedSpots.length === 0) {
+                displayList = currentWishlist.filter(s => s.cost <= budget / 2); [cite: 8]
             }
 
-            // 模擬 AI 解析 Reels 影片地點
-            const randomSpot = mockSpots[Math.floor(Math.random() * mockSpots.length)];
-            
-            // 將新景點加到畫面的清單中
-            const wishlistDiv = document.getElementById('wishlist');
-            const newItem = document.createElement('div');
-            newItem.className = 'spot-item';
-            newItem.innerHTML = `📍 ${randomSpot} (從 Reels 偵測)`;
-            wishlistDiv.appendChild(newItem);
+            displayList.forEach(spot => {
+                currentCost += spot.cost;
+                spotsHtml += `
+                    <p><b>📍 景點：</b> ${spot.name}</p>
+                    <p>🚌 <b>交通：</b> ${spot.transport}</p> 
+                    <p>👕 <b>穿搭推薦：</b> ${spot.wear}</p> 
+                    <hr style="border:0; border-top:1px dashed #ccc;">
+                `;
+            });
 
-            // 清空輸入欄位
-            document.getElementById('reelsLink').value = "";
-            alert(`成功解析連結！已將「${randomSpot}」加入想去的地點清單。`);
+            // 判斷是否在預算之內（綠色或紅色） [cite: 10]
+            let badgeClass = (currentCost <= budget) ? 'budget-green' : 'budget-red'; [cite: 10]
+            let badgeText = (currentCost <= budget) ? '🟢 預算內方案' : '🔴 超出預算方案'; [cite: 10]
+
+            resultsContainer.innerHTML += `
+                <div class="route-version ${activeClass}" id="versionCard_${v}">
+                    <div class="route-card">
+                        <h4>🗺️ ${region}行程地圖模擬 (版本 ${v})</h4> [cite: 9, 22, 34]
+                        <div style="background:#e8f0fe; padding:10px; border-radius:6px; margin-bottom:10px; font-size:14px;">
+                            ${spotsHtml || '<p>此方案無排定行程，請回上頁勾選地點</p>'}
+                        </div>
+                        <p><b>方案總估計花費：</b> ${currentCost} 元 / 總預算：${budget} 元</p>
+                        <div class="budget-badge ${badgeClass}">${badgeText}</div> [cite: 10]
+                    </div>
+                </div>
+            `;
         }
-    </script>
+        
+        switchPage('page4'); [cite: 30]
+    }
+
+    // 第四頁：版本切換功能 [cite: 9, 34]
+    function switchVersion(vNum) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.route-version').forEach(card => card.classList.remove('active'));
+        
+        event.target.classList.add('active');
+        document.getElementById(`versionCard_${vNum}`).classList.add('active');
+    }
+</script>
+
 </body>
 </html>
